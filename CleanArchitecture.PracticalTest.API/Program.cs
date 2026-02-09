@@ -63,8 +63,22 @@ try
     #endregion
 
     #region Services Registration
+    // 🔹 REGISTRO DEL DbContext (OBLIGATORIO PARA EF CORE Y MIGRACIONES)
+    builder.Services.AddDbContext<ContextDb>(options =>
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("ContextDb")));
+
     // Registra los servicios de infraestructura, como acceso a datos, repositorios y otros servicios relacionados
+
+
+
+    builder.Services.AddSingleton<
+    CleanArchitecture.PracticalTest.Application.Contracts.ContextApplication.ILocalizer,
+    CleanArchitecture.PracticalTest.Application.Services.SimpleLocalizer>();
+
     builder.Services.AddInfrastructureServices(builder.Configuration);
+
+
 
     // Registra los servicios de la capa de aplicación, como casos de uso, validaciones y lógica de negocio
     builder.Services.AddApplicationServices();

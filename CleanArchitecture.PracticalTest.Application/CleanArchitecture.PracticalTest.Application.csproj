@@ -23,4 +23,10 @@
     <ProjectReference Include="../CleanArchitecture.PracticalTest.Domain/CleanArchitecture.PracticalTest.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Features\Features\Commands\" />
+    <Folder Include="Features\Features\Queries\" />
+    <Folder Include="Features\Packages\AssignRoute\" />
+  </ItemGroup>
+
 </Project>

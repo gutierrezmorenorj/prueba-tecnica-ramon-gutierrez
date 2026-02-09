@@ -1,7 +1,8 @@
-using System.Collections;
+﻿using System.Collections;
 using CleanArchitecture.PracticalTest.Application.Contracts.Data;
 using CleanArchitecture.PracticalTest.Domain.Common;
 using CleanArchitecture.PracticalTest.Infrastructure.Data.Repositories;
+using Microsoft.EntityFrameworkCore;
 
 namespace CleanArchitecture.PracticalTest.Infrastructure.Data;
 
@@ -17,14 +18,17 @@ public class UnitOfWork(ContextDb dbContext) : IUnitOfWork
 
     public IBaseRepository<TEntity> GetRepository<TEntity>() where TEntity : BaseDomainModel
     {
-        _repositories ??= [];
+        _repositories ??= new Hashtable(); ;
 
         var type = typeof(TEntity).Name;
 
         if (!_repositories.ContainsKey(type))
         {
             var repositoryType = typeof(BaseRepository<>);
-            var repositoryInstance = Activator.CreateInstance(repositoryType.MakeGenericType(typeof(TEntity)), _dbContext);
+            var repositoryInstance =
+                Activator.CreateInstance(
+                    repositoryType.MakeGenericType(typeof(TEntity)),
+                    _dbContext);
 
             _repositories.Add(type, repositoryInstance);
         }
@@ -32,20 +36,30 @@ public class UnitOfWork(ContextDb dbContext) : IUnitOfWork
         return (IBaseRepository<TEntity>)_repositories[type]!;
     }
 
+    //public async Task<int> CompleteAsync()
+    //{
+    //    try
+    //    {
+    //        return await _dbContext.SaveChangesAsync();
+    //    }
+    //    catch (DbUpdateConcurrencyException)
+    //    {
+    //        foreach (var entry in _dbContext.ChangeTracker.Entries())
+    //        {
+    //            if (entry.State == EntityState.Modified)
+    //            {
+    //                // 🔹 DESCARTAMOS cambios y volvemos a cargar desde BD
+    //                await entry.ReloadAsync();
+    //            }
+    //        }
+
+    //        // Reintentamos guardar
+    //        return await _dbContext.SaveChangesAsync();
+    //    }
+    //}
     public async Task<int> CompleteAsync()
     {
-        using var transaction = await _dbContext.Database.BeginTransactionAsync();
-
-        try
-        {
-            var result = await _dbContext.SaveChangesAsync();
-            await transaction.CommitAsync();
-            return result;
-        }
-        catch
-        {
-            await transaction.RollbackAsync();
-            throw;
-        }
+        return await _dbContext.SaveChangesAsync();
     }
+
 }

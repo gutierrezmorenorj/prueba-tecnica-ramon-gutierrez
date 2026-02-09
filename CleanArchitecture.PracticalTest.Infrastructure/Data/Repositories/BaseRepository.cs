@@ -1,4 +1,4 @@
-using System.Linq.Expressions;
+﻿using System.Linq.Expressions;
 using CleanArchitecture.PracticalTest.Application.Contracts.Data;
 using CleanArchitecture.PracticalTest.Domain.Common;
 using CleanArchitecture.PracticalTest.Infrastructure.Data.Specification;
@@ -32,22 +32,50 @@ public class BaseRepository<T>(ContextDb dbContext) : IBaseRepository<T> where T
         return await query.ToListAsync();
     }
 
+    //public async Task<T?> GetByIdAsync(
+    //    Guid id,
+    //    List<string>? includes = null,
+    //    EntityStatusFilter filter = EntityStatusFilter.OnlyActive
+    //)
+    //{
+    //    IQueryable<T> query = BaseRepository<T>.ApplyEntityStatusFilter(_dbContext.Set<T>(), filter);
+
+    //    if (includes != null)
+    //    {
+    //        query = includes.Aggregate(query, (current, include) => current.Include(include));
+    //    }
+
+    //    return await query.FirstOrDefaultAsync(e => e.Id == id);
+    //}
     public async Task<T?> GetByIdAsync(
-        Guid id,
-        List<string>? includes = null,
-        EntityStatusFilter filter = EntityStatusFilter.OnlyActive
-    )
+     Guid id,
+     List<string>? includes = null,
+     EntityStatusFilter filter = EntityStatusFilter.OnlyActive)
     {
-        IQueryable<T> query = BaseRepository<T>.ApplyEntityStatusFilter(_dbContext.Set<T>(), filter);
+        IQueryable<T> query =
+            ApplyEntityStatusFilter(_dbContext.Set<T>(), filter);
 
         if (includes != null)
-        {
             query = includes.Aggregate(query, (current, include) => current.Include(include));
-        }
 
-        return await query.FirstOrDefaultAsync(e => e.Id == id);
+        return await query.AsTracking()
+                          .FirstOrDefaultAsync(e => e.Id == id);
     }
 
+    public async Task<T?> GetByIdForUpdateAsync(
+    Guid id,
+    List<string>? includes = null,
+    EntityStatusFilter filter = EntityStatusFilter.OnlyActive)
+    {
+        IQueryable<T> query =
+            ApplyEntityStatusFilter(_dbContext.Set<T>(), filter);
+
+        if (includes != null)
+            query = includes.Aggregate(query, (current, include) => current.Include(include));
+
+        return await query.AsTracking()
+                          .FirstOrDefaultAsync(e => e.Id == id);
+    }
     public async Task<IEnumerable<T>> GetListAsync(
             Expression<Func<T, bool>> predicate,
             Func<IQueryable<T>, IOrderedQueryable<T>>? orderBy = null,
@@ -113,7 +141,6 @@ public class BaseRepository<T>(ContextDb dbContext) : IBaseRepository<T> where T
     {
         _dbContext.Set<T>().Attach(entity);
         _dbContext.Entry(entity).State = EntityState.Modified;
-
         return entity;
     }
 
@@ -158,8 +185,9 @@ public class BaseRepository<T>(ContextDb dbContext) : IBaseRepository<T> where T
     public async Task SoftDeleteAsync(Guid id)
     {
         var entity = await _dbContext.Set<T>().FindAsync(id);
-        entity!.IsActive = false;
-        _dbContext.Set<T>().Attach(entity);
+        if (entity == null) return;
+
+        entity.IsActive = false;
         _dbContext.Entry(entity).State = EntityState.Modified;
     }
 

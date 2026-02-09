@@ -7,26 +7,30 @@ public interface IBaseRepository<T> where T : BaseDomainModel
 {
     #region Async Read Methods
     Task<IEnumerable<T>> GetAllAsync(
-        List<string>? includes = null, // include clause
-        bool disableTracking = true, // tracking clause
-        EntityStatusFilter filter = EntityStatusFilter.OnlyActive // filter entity status
+        List<string>? includes = null, 
+        bool disableTracking = true, 
+        EntityStatusFilter filter = EntityStatusFilter.OnlyActive 
     );
     Task<T?> GetByIdAsync(
         Guid id,
         List<string>? includes = null, // include clause
-        EntityStatusFilter filter = EntityStatusFilter.OnlyActive // filter entity status
+        EntityStatusFilter filter = EntityStatusFilter.OnlyActive 
     );
+    Task<T?> GetByIdForUpdateAsync(
+    Guid id,
+    List<string>? includes = null,
+    EntityStatusFilter filter = EntityStatusFilter.OnlyActive);
     Task<IEnumerable<T>> GetListAsync(
         Expression<Func<T, bool>> predicate, // where clause
-        Func<IQueryable<T>, IOrderedQueryable<T>>? orderBy = null, // order by clause
+        Func<IQueryable<T>, IOrderedQueryable<T>>? orderBy = null, 
         List<string>? includes = null, // include clause
         bool disableTracking = true, // tracking clause
-        EntityStatusFilter filter = EntityStatusFilter.OnlyActive // filter entity status
+        EntityStatusFilter filter = EntityStatusFilter.OnlyActive
     );
     Task<bool> ExistAsync(
         Expression<Func<T, bool>> predicate,
         List<string>? includes = null, // include clause
-        EntityStatusFilter filter = EntityStatusFilter.OnlyActive // filter entity status
+        EntityStatusFilter filter = EntityStatusFilter.OnlyActive 
     );
     #endregion
 
